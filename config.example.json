@@ -1,0 +1,28 @@
+{
+    "lines": [
+        "Deployment underway.",
+        "Back soon, sharper.",
+        "Measure twice, ship once.",
+        "Calm systems, clear signals.",
+        "Small tools, sharp edges.",
+        "Fail loud, recover quiet.",
+        "New build loading\u2026"
+    ],
+    "message": "Work in progress. A deployment is underway \u2014 this site is being rebuilt and will be back soon.",
+    "socials": [
+        {
+            "label": "GitHub",
+            "url": "https://github.com/your-username"
+        },
+        {
+            "label": "X",
+            "url": "https://x.com/your-username"
+        },
+        {
+            "label": "Blog",
+            "url": "https://example.com/blog"
+        }
+    ],
+    "status": "staging \u00b7 deployment underway",
+    "title": "Example \u2014 deployment underway"
+}

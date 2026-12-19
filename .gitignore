@@ -1,0 +1,16 @@
+# Local config + credentials — never commit real values
+config.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

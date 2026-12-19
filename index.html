@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment underway</title>
+<style>
+  body{margin:0;background:#050805;color:#d8ffd0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;overflow:hidden}
+  #rain{position:fixed;inset:0;opacity:.16;pointer-events:none}
+  .term{position:relative;max-width:720px;width:100%;border:1px solid #39ff6a55;border-radius:14px;padding:28px;background:#0a120ad9;box-shadow:0 0 60px #39ff6a22;box-sizing:border-box}
+  .dots span{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:#39ff6a}
+  .dots span:nth-child(2){background:#ffe600}.dots span:nth-child(3){background:#ff5f56}
+  h1{font-size:clamp(26px,5.5vw,46px);line-height:1.15;margin:22px 0 10px;color:#eaffea;min-height:2.3em}
+  .cur{display:inline-block;width:.55em;height:1em;background:#ffe600;vertical-align:-.12em;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  p{color:#9fd89f;line-height:1.6}
+  .bar{height:8px;background:#122612;border-radius:99px;overflow:hidden;margin:22px 0}
+  .bar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#39ff6a,#ffe600);border-radius:99px;transition:width .6s}
+  button{background:#39ff6a;color:#041004;border:0;border-radius:99px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+  .socials{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .socials a{color:#d8ffd0;text-decoration:none;border:1px solid #39ff6a66;border-radius:99px;padding:10px 16px;min-height:24px}
+  .socials a:hover{background:#39ff6a22;color:#ffe600}
+  .log{font-size:13px;color:#7fb87f;white-space:pre-line;margin-top:18px}
+  @media(prefers-reduced-motion:reduce){.cur{animation:none}#rain{display:none}}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<main class="term">
+  <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  <h1><span id="typed"></span><span class="cur" aria-hidden="true"></span></h1>
+  <p id="message">Work in progress. A deployment is underway — this site is being rebuilt and will be back soon.</p>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <button id="ping" type="button">Check status</button>
+  <nav class="socials" id="socials" aria-label="Links"></nav>
+  <div class="log" id="log" aria-live="polite">$ status --site
+state: staging · deployment underway</div>
+</main>
+<script>
+"use strict";
+/* Defaults are generic. Copy config.example.json to config.json (same
+   directory) to override title, message, typed lines, status text, and
+   links — no code edits needed. config.json is gitignored. */
+const DEFAULTS = {
+  title: "Deployment underway",
+  message: "Work in progress. A deployment is underway — this site is being rebuilt and will be back soon.",
+  status: "staging · deployment underway",
+  lines: [
+    "Deployment underway.",
+    "Back soon, sharper.",
+    "Measure twice, ship once.",
+    "Calm systems, clear signals.",
+    "Small tools, sharp edges.",
+    "Fail loud, recover quiet.",
+    "New build loading…"
+  ],
+  socials: []
+};
+
+async function loadConfig() {
+  try {
+    const res = await fetch("config.json", { cache: "no-store" });
+    if (!res.ok) return DEFAULTS;
+    const user = await res.json();
+    return { ...DEFAULTS, ...user };
+  } catch {
+    return DEFAULTS; // file:// or no config.json — defaults apply
+  }
+}
+
+function renderSocials(socials) {
+  const nav = document.getElementById("socials");
+  nav.replaceChildren();
+  for (const item of Array.isArray(socials) ? socials : []) {
+    if (!item || typeof item.label !== "string" || typeof item.url !== "string") continue;
+    let url;
+    try { url = new URL(item.url); } catch { continue; }
+    if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+    const a = document.createElement("a");
+    a.href = url.href;
+    a.textContent = item.label;
+    a.rel = "noopener noreferrer";
+    nav.appendChild(a);
+  }
+}
+
+function startTyping(lines) {
+  const safe = (Array.isArray(lines) ? lines : []).filter(s => typeof s === "string" && s.length);
+  const pool = safe.length ? safe : DEFAULTS.lines;
+  let order = pool.map((_, i) => i).sort(() => Math.random() - 0.5);
+  let oi = 0;
+  const el = document.getElementById("typed");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) { el.textContent = pool[order[0]]; return; }
+  (function type() {
+    if (oi >= order.length) { order.sort(() => Math.random() - 0.5); oi = 0; }
+    const s = pool[order[oi++]];
+    let i = 0;
+    const iv = setInterval(() => {
+      el.textContent = s.slice(0, ++i);
+      if (i >= s.length) { clearInterval(iv); setTimeout(type, 5000); }
+    }, 50);
+  })();
+}
+
+function startRain() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.getElementById("rain");
+  const x = c.getContext("2d");
+  let W, H, cols, drops;
+  function size() {
+    W = c.width = innerWidth; H = c.height = innerHeight;
+    cols = Math.max(1, Math.floor(W / 18));
+    drops = Array.from({ length: cols }, () => Math.random() * H / 18);
+  }
+  size();
+  addEventListener("resize", size);
+  const glyphs = "0123456789ABCDEF<>/\\|+=*#$%&@;:";
+  setInterval(() => {
+    x.fillStyle = "rgba(5,8,5,.12)"; x.fillRect(0, 0, W, H);
+    x.font = "15px monospace";
+    for (let i = 0; i < cols; i++) {
+      x.fillStyle = Math.random() > 0.97 ? "#ffe600" : "#39ff6a";
+      x.fillText(glyphs[Math.random() * glyphs.length | 0], i * 18, drops[i] * 18);
+      if (drops[i] * 18 > H && Math.random() > 0.976) drops[i] = 0;
+      drops[i]++;
+    }
+  }, 70);
+}
+
+loadConfig().then(cfg => {
+  document.title = cfg.title;
+  document.getElementById("message").textContent = cfg.message;
+  document.getElementById("log").textContent = "$ status --site\nstate: " + cfg.status;
+  renderSocials(cfg.socials);
+  startTyping(cfg.lines);
+  startRain();
+  let p = 35;
+  document.getElementById("ping").addEventListener("click", () => {
+    p = Math.min(95, p + 15);
+    document.getElementById("bar").style.width = p + "%";
+    document.getElementById("log").textContent =
+      "$ status --site\nstate: " + cfg.status + " · checked " + new Date().toLocaleTimeString();
+  });
+});
+</script>
+</body>
+</html>
