@@ -2,6 +2,8 @@
 
 🎯 **TL;DR** — A single-file Matrix-rain "deployment underway" screen for when your site is down for a rebuild, plus a dry-run-first script that flips Cloudflare Worker routes between your staging screen and your live site. No build step, no dependencies, no hardcoded accounts: copy one config file, edit your lines and links, serve it anywhere static.
 
+> Extracted from a running personal agent-infrastructure system; scrubbed, fresh history where noted. Published Dec 2026.
+
 **🧭 What it does · 2 pieces, 0 dependencies**
 - **`index.html`** — terminal card over falling glyph rain: shuffled typewriter lines, a status log, a progress bar, and link pills. Everything visible (title, message, lines, status, links) comes from `config.json`; without one, generic defaults render.
 - **`site-toggle.py`** — points your hostnames at the staging Worker or the live Worker by rewriting only the exact `<hostname>/*` routes. Dry-run by default; `--apply` executes.
